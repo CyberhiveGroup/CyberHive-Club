@@ -18,3 +18,21 @@ CyberHive is a Next.js site with a public club website and a Clerk-protected adm
 4. Verify public pages, detail URLs, image and document links, and an admin save in staging. For cutover, pause edits on the old deployment and take a fresh export. To repeat the import against a populated destination, back it up and pass `--replace`. This replaces the imported sections as one transaction and invalidates older admin drafts. Keep the original export and the previous deployment for recovery.
 
 The import preserves media URLs. For an archive with a media manifest, run `node --env-file=.env.local scripts/publish-site-media.mjs` first to publish the verified files to the public `cyberhive-media` bucket and generate `migration-data/firestore-ready.json` for the import. Set `SUPABASE_URL` in Vercel so Next.js can serve images from that bucket. The Storage secret is used only for the local media transfer.
+
+## Deploy on Vercel
+
+Connect the existing Vercel project to `CyberhiveGroup/CyberHive-Club` under **Settings → Git**. Use the repository root, the **Next.js** preset, and `main` as the production branch. Use a preview branch to verify the migration before merging into `main`.
+
+Add these values under **Settings → Environment Variables** before deploying. Configure Preview and Production separately.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Supabase Postgres pooler URI with the database password and `sslmode=verify-full`. Use the transaction pooler for Vercel functions. |
+| `SUPABASE_URL` | Supabase project URL, used by Next.js to allow images from the club’s Storage bucket. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk key for the deployment’s instance. Use the production instance for the final domain. |
+| `CLERK_SECRET_KEY` | Secret key from the same Clerk instance. |
+| `CLERK_ADMIN_USER_IDS` | Comma-separated Clerk user IDs of approved admins in that instance. |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | `/sign-in` |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | `/admin` |
+
+Set up Clerk’s production instance with a club-owned domain and its required DNS records. Add the approved editor there and use that instance’s user ID in the Production allowlist. Redeploy after changing Vercel environment variables. On the preview URL, check a public event and its images, then sign in as an approved admin and verify a content save. After verification, merge into `main` and check the production domain.
