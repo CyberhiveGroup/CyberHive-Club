@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'CyberHive Hub',
   description: 'The official website for the CyberHive cybersecurity club.',
   icons: {
-    icon: '/favicon.ico?v=cyberhive-2',
+    icon: '/favicon.ico?v=cyberhive-3',
   },
 };
 
