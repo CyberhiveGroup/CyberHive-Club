@@ -1,21 +1,16 @@
 
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { clerkMiddleware } from '@clerk/nextjs/server';
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
+import { clerkConfigured } from '@/lib/clerk-config';
 
-const isProtectedRoute = createRouteMatcher([
-  '/admin(.*)',
-]);
+const clerk = clerkMiddleware();
 
-export default clerkMiddleware((auth, req) => {
-  if (isProtectedRoute(req)) {
-    auth().protect();
-  }
-  
-  // Redirect sign-up to sign-in to prevent new user registration
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
   if (req.nextUrl.pathname.startsWith('/sign-up')) {
-    const signInUrl = new URL('/sign-in', req.url)
-    return Response.redirect(signInUrl)
+    return NextResponse.redirect(new URL('/sign-in', req.url));
   }
-});
+  return clerkConfigured ? clerk(req, event) : NextResponse.next();
+}
 
 export const config = {
   matcher: ['/((?!.*\\..*|_next).*)', '/', '/(api|trpc)(.*)'],

@@ -1,10 +1,13 @@
 
 import type {NextConfig} from 'next';
 
+const storageUrl = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL) : null;
+
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
     remotePatterns: [
+      ...(storageUrl ? [new URL('/storage/v1/object/public/cyberhive-media/**', storageUrl)] : []),
       {
         protocol: 'https',
         hostname: 'placehold.co',

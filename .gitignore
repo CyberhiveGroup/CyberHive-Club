@@ -39,6 +39,8 @@ next-env.d.ts
 
 .genkit/*
 .env*
+!.env.example
+/migration-data/
 
 # firebase
 firebase-debug.log

@@ -4,12 +4,10 @@ import Link from 'next/link';
 import { Frown } from 'lucide-react';
 import { MainNav } from '@/components/main-nav';
 import { Footer } from '@/components/footer';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { ContentProvider } from '@/context/ContentContext';
 
 export default function NotFound() {
   return (
-    <FirebaseClientProvider>
       <ContentProvider>
         <div className="relative flex min-h-screen flex-col">
             <MainNav />
@@ -29,6 +27,5 @@ export default function NotFound() {
             <Footer />
         </div>
       </ContentProvider>
-    </FirebaseClientProvider>
   );
 }
