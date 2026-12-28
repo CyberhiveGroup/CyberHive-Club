@@ -1,6 +1,7 @@
 
-import { ClerkProvider, SignIn } from '@clerk/nextjs';
+import { ClerkProvider } from '@clerk/nextjs';
 import { clerkConfigured } from '@/lib/clerk-config';
+import { AdminSignInForm } from '../admin-sign-in-form';
 
 export default function Page() {
   return (
@@ -10,7 +11,7 @@ export default function Page() {
         <p className="mt-2 text-muted-foreground">Use your approved club account to manage the site.</p>
       </div>
       {clerkConfigured ? (
-        <ClerkProvider><SignIn path="/sign-in" fallbackRedirectUrl="/admin" /></ClerkProvider>
+        <ClerkProvider><AdminSignInForm /></ClerkProvider>
       ) : <p>Admin sign-in is unavailable.</p>}
     </div>
   );
