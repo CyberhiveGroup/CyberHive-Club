@@ -1,10 +1,6 @@
-
-'use client';
 import { Logo } from '@/components/logo';
 import { Github, Linkedin, Mail, Instagram } from 'lucide-react';
-import Link from 'next/link';
-import React, { useState, useEffect } from 'react';
-import { useContent } from '@/hooks/use-content';
+import type { FooterContent } from '@/lib/types';
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" className={className} fill="currentColor" >
@@ -28,22 +24,7 @@ const DiscordIcon = ({ className }: { className?: string }) => (
 );
 
 
-export function Footer() {
-    const { content, isLoading } = useContent();
-
-    if (isLoading) {
-        return (
-            <footer className="bg-card">
-                <div className="container mx-auto px-4 py-8 md:px-6">
-                    <div className="text-center text-sm text-muted-foreground">
-                        Loading footer...
-                    </div>
-                </div>
-            </footer>
-        )
-    }
-    
-    const { footer: footerContent } = content;
+export function Footer({ content: footerContent }: { content: FooterContent }) {
     const copyrightText = footerContent.copyright.replace('{new Date().getFullYear()}', String(new Date().getFullYear()));
     
     const socialIcons = {

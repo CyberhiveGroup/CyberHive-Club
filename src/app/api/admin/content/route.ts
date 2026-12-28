@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { contentUpdatesSchema } from '@/lib/content-schema';
 import { getAdminAccess } from '@/server/admin-access';
-import { saveSiteContent } from '@/server/site-content';
+import { PUBLISHED_CONTENT_TAG, saveSiteContent } from '@/server/site-content';
 
 export async function POST(request: Request) {
   const access = await getAdminAccess();
@@ -35,6 +36,11 @@ export async function POST(request: Request) {
     }
     if (result.status === 'unconfigured') {
       return NextResponse.json({ message: 'The content database is unavailable.' }, { status: 503 });
+    }
+    try {
+      revalidateTag(PUBLISHED_CONTENT_TAG);
+    } catch {
+      console.error('Site content was saved, but the public cache could not be invalidated.');
     }
     return NextResponse.json({ versions: result.versions });
   } catch {

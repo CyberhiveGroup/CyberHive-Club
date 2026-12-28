@@ -4,14 +4,13 @@ import Link from 'next/link';
 import { Frown } from 'lucide-react';
 import { MainNav } from '@/components/main-nav';
 import { Footer } from '@/components/footer';
-import { ContentProvider } from '@/context/ContentContext';
+import { defaultContent } from '@/lib/default-content';
 
 export default function NotFound() {
   return (
-      <ContentProvider>
         <div className="relative flex min-h-screen flex-col">
             <MainNav />
-            <main className="flex-1 flex items-center justify-center text-center">
+            <main id="main-content" className="flex-1 flex items-center justify-center text-center">
                  <div className="flex flex-col items-center gap-4">
                     <Frown className="h-24 w-24 text-primary" />
                     <h1 className="text-6xl font-headline font-bold text-primary">404</h1>
@@ -24,8 +23,7 @@ export default function NotFound() {
                     </Button>
                 </div>
             </main>
-            <Footer />
+            <Footer content={defaultContent.footer} />
         </div>
-      </ContentProvider>
   );
 }

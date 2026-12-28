@@ -1,37 +1,23 @@
 
-'use client';
-
-import * as React from 'react';
-import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 interface HexagonLinkProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   href: string;
-  className?: string;
-  delay?: string;
 }
 
-export function HexagonLink({ icon, title, href, className }: HexagonLinkProps) {
+export function HexagonLink({ icon, title, href }: HexagonLinkProps) {
   return (
-    <div
-      className={cn(
-        'hexagon-border group w-[10rem] h-[8.66rem]',
-        className
-      )}
+    <Link
+      href={href}
+      className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card/65 px-2 py-4 text-center font-headline font-semibold transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
-      <Link
-        href={href}
-        className="hexagon-interactive relative w-full h-full flex flex-col items-center justify-center p-2 text-center transition-all duration-300 cursor-pointer text-foreground group-hover:text-primary group-focus:outline-none group-focus:ring-2 group-focus:ring-primary group-focus:ring-offset-2 group-focus:ring-offset-background bg-card/50 group-hover:bg-card"
-      >
-        <div className="transition-transform duration-300 group-hover:scale-110">
-          {React.cloneElement(icon as React.ReactElement, {
-            className: 'h-10 w-10 mb-2',
-          })}
-        </div>
-        <h3 className="text-sm font-headline font-bold uppercase tracking-wide transition-transform duration-300 group-hover:scale-110">{title}</h3>
-      </Link>
-    </div>
+      <span aria-hidden="true" className="hexagon grid h-11 w-10 place-items-center bg-primary/15 text-primary transition-colors group-hover:bg-primary/25 [&>svg]:size-5">
+        {icon}
+      </span>
+      <span>{title}</span>
+    </Link>
   );
 }

@@ -1,12 +1,8 @@
-
-'use client';
-
-import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileText, Link as LinkIcon, Download } from "lucide-react";
 import Link from 'next/link';
 import type { Resource } from '@/lib/types';
-import { useContent } from '@/hooks/use-content';
+import { loadPublishedContent } from '@/server/site-content';
 
 function ResourceCard({ resource }: { resource: Resource }) {
     const Icon = resource.type.includes('PDF') ? FileText : LinkIcon;
@@ -31,12 +27,8 @@ function ResourceCard({ resource }: { resource: Resource }) {
     )
 }
 
-export default function ResourcesPage() {
-    const { content, isLoading } = useContent();
-
-    if (isLoading) {
-        return <div className="container mx-auto px-4 py-12 md:px-6 md:py-20 text-center">Loading resources...</div>;
-    }
+export default async function ResourcesPage() {
+    const content = await loadPublishedContent();
 
     return (
         <div className="container mx-auto px-4 py-12 md:px-6 md:py-20">
@@ -49,6 +41,9 @@ export default function ResourcesPage() {
                 </p>
             </section>
 
+            {content.resources.length === 0 && (
+                <p className="rounded-xl border bg-card p-6 text-center text-muted-foreground">No resources have been published yet.</p>
+            )}
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {content.resources.map((resource) => (
                     <ResourceCard

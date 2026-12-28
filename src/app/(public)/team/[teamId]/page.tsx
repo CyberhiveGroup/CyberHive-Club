@@ -1,9 +1,4 @@
-
-'use client';
-
-import * as React from 'react';
-import { useParams } from 'next/navigation';
-import { useContent } from '@/hooks/use-content';
+import { loadPublishedContent } from '@/server/site-content';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Mail, Linkedin, Github, ArrowLeft, Instagram, Phone } from 'lucide-react';
@@ -12,17 +7,10 @@ import { notFound } from 'next/navigation';
 import { transformGoogleDriveUrl } from '@/lib/utils';
 import Link from 'next/link';
 
-export default function TeamDetailPage() {
-  const { content, isLoading } = useContent();
-  const params = useParams();
-  const teamId = params.teamId as string;
-  
-  if (isLoading) {
-    return <div className="container mx-auto px-4 py-12 text-center">Loading team details...</div>;
-  }
-  
-  const { teams } = content;
-  const team = teams.find(t => t.id === parseInt(teamId, 10));
+export default async function TeamDetailPage({ params }: { params: Promise<{ teamId: string }> }) {
+  const { teamId } = await params;
+  const { teams } = await loadPublishedContent();
+  const team = teams.find(t => String(t.id) === teamId);
 
   if (!team) {
     return notFound();
@@ -38,7 +26,9 @@ export default function TeamDetailPage() {
         <div className="max-w-4xl mx-auto space-y-8">
             {team.members.length > 0 ? (
                 team.members.map((member) => {
-                    const transformedUrl = transformGoogleDriveUrl(member.imageUrl);
+                    const useBrandMark = !member.imageUrl || member.imageUrl === '/logo.png' ||
+                        member.imageUrl.startsWith('https://picsum.photos/seed/new-member/');
+                    const transformedUrl = useBrandMark ? '/cyberhive-mark.webp' : transformGoogleDriveUrl(member.imageUrl);
                     return (
                         <Card 
                             key={member.id}
@@ -49,9 +39,10 @@ export default function TeamDetailPage() {
                                   <Image 
                                       key={transformedUrl}
                                       src={transformedUrl} 
-                                      alt={member.name} 
+                                      alt={useBrandMark ? '' : member.name}
                                       fill
-                                      className="rounded-full object-cover border-4 border-secondary bg-muted"
+                                      sizes="160px"
+                                      className={`rounded-full border-4 border-secondary bg-muted ${useBrandMark ? 'object-contain p-4' : 'object-cover'}`}
                                   />
                                 </div>
                                 <div className="flex-1 space-y-3 text-center md:text-left">
@@ -63,11 +54,11 @@ export default function TeamDetailPage() {
                                     </div>
                                     <p className="text-sm text-muted-foreground pt-2 max-w-prose mx-auto md:mx-0 line-clamp-3">{member.bio}</p>
                                     <div className="flex justify-center md:justify-start items-center gap-4 pt-2">
-                                        <a href={`mailto:${member.contact.email}`} className="text-muted-foreground hover:text-primary"><Mail className="h-6 w-6" /></a>
-                                        {member.contact.phone && <a href={`tel:${member.contact.phone}`} className="text-muted-foreground hover:text-primary"><Phone className="h-6 w-6" /></a>}
-                                        <a href={member.contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Linkedin className="h-6 w-6" /></a>
-                                        <a href={member.contact.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Github className="h-6 w-6" /></a>
-                                        {member.contact.instagram && <a href={member.contact.instagram} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Instagram className="h-6 w-6" /></a>}
+                                        {member.contact.email && <a href={`mailto:${member.contact.email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary"><Mail className="size-6" /></a>}
+                                        {member.contact.phone && <a href={`tel:${member.contact.phone}`} aria-label={`Call ${member.name}`} className="text-muted-foreground hover:text-primary"><Phone className="size-6" /></a>}
+                                        {member.contact.linkedin && <a href={member.contact.linkedin} aria-label={`${member.name} on LinkedIn`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Linkedin className="size-6" /></a>}
+                                        {member.contact.github && <a href={member.contact.github} aria-label={`${member.name} on GitHub`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Github className="size-6" /></a>}
+                                        {member.contact.instagram && <a href={member.contact.instagram} aria-label={`${member.name} on Instagram`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><Instagram className="size-6" /></a>}
                                     </div>
                                 </div>
                             </div>
@@ -84,11 +75,9 @@ export default function TeamDetailPage() {
         </div>
 
          <div className="text-center mt-12">
-             <Link href="/about#team">
-                <Button asChild variant="outline">
-                    <span><ArrowLeft className="mr-2 h-4 w-4" /> Back to About Page</span>
-                </Button>
-            </Link>
+            <Button asChild variant="outline">
+                <Link href="/about#team"><ArrowLeft className="mr-2 size-4" /> Back to Teams</Link>
+            </Button>
          </div>
     </div>
   );

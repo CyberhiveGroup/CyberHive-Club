@@ -1,87 +1,50 @@
+import { ContentGallery } from '@/components/content-gallery';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { loadPublishedContent } from '@/server/site-content';
 
-'use client';
+export default async function AboutPage() {
+  const { about, images, teams } = await loadPublishedContent();
 
-import * as React from 'react';
-import Image from "next/image";
-import { useContent } from '@/hooks/use-content';
-import { TeamCarousel } from '@/components/team-carousel';
-import { Card, CardContent } from "@/components/ui/card"
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel"
-import Autoplay from "embla-carousel-autoplay"
-import { transformGoogleDriveUrl } from '@/lib/utils';
-
-export default function AboutPage() {
-    const { content, isLoading } = useContent();
-    const plugin = React.useRef(
-        Autoplay({ delay: 2000, stopOnInteraction: false, stopOnMouseEnter: true })
-    );
-
-    if (isLoading) {
-        return <div className="container mx-auto px-4 py-12 md:px-6 md:py-20 text-center">Loading content...</div>;
-    }
-
-    const { about: textContent, images } = content;
-    
   return (
-    <div className="container mx-auto px-4 py-12 md:px-6 md:py-20">
+    <div className="container px-4 py-12 md:px-6 md:py-20">
       <section className="text-center">
-         <h1 className="text-4xl font-headline font-bold uppercase tracking-wider text-primary sm:text-5xl md:text-6xl">{textContent.title}</h1>
-        <p className="mx-auto mt-4 max-w-3xl text-lg text-foreground/80 md:text-xl">{textContent.subtitle}</p>
+        <h1 className="font-headline text-4xl font-bold uppercase tracking-tight text-primary sm:text-5xl md:text-6xl">
+          {about.title}
+        </h1>
+        <p className="mx-auto mt-4 max-w-3xl text-lg text-foreground/80 md:text-xl">{about.subtitle}</p>
       </section>
 
-      <section className="mt-16 grid gap-12 md:grid-cols-2 md:items-center">
-        <div className="space-y-4">
-           <h2 className="text-3xl font-headline font-bold text-primary uppercase">{textContent.missionTitle}</h2>
-          <p className="text-muted-foreground">{textContent.missionParagraph}</p>
+      <section className="mt-12 grid gap-8 md:grid-cols-2 md:items-center md:gap-12">
+        <div className="min-w-0 space-y-4">
+          <h2 className="font-headline text-3xl font-bold uppercase text-primary">{about.missionTitle}</h2>
+          <p className="text-muted-foreground">{about.missionParagraph}</p>
         </div>
-        <div className="relative group">
-            <Carousel 
-                className="w-full"
-                plugins={[plugin.current]}
-                opts={{ loop: true }}
-                onMouseEnter={plugin.current.stop}
-                onMouseLeave={plugin.current.reset}
-            >
-                <CarouselContent>
-                    {(images?.aboutCarousel || []).map((img, index) => (
-                    <CarouselItem key={index}>
-                        <div className="p-1">
-                        <Card>
-                            <CardContent className="flex aspect-[2/1] items-center justify-center p-0 rounded-lg overflow-hidden">
-                                <Image
-                                    key={transformGoogleDriveUrl(img.url)}
-                                    src={transformGoogleDriveUrl(img.url)}
-                                    alt={img.alt || 'About page image'}
-                                    width={600}
-                                    height={300}
-                                    data-ai-hint={img.hint}
-                                    className="object-cover w-full h-full"
-                                />
-                            </CardContent>
-                        </Card>
-                        </div>
-                    </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious className="absolute left-4" />
-                <CarouselNext className="absolute right-4" />
-            </Carousel>
-        </div>
+        <div className="min-w-0"><ContentGallery images={images.aboutCarousel} label="Photos from CyberHive" /></div>
       </section>
 
-      <section id="team" className="mt-20">
+      <section id="team" className="mt-16 scroll-mt-24">
         <div className="text-center">
-            <h2 className="text-3xl font-headline font-bold uppercase tracking-wider sm:text-4xl md:text-5xl">{textContent.teamTitle}</h2>
-            <p className="mx-auto mt-4 max-w-3xl text-lg text-muted-foreground">{textContent.teamSubtitle}</p>
+          <h2 className="font-headline text-3xl font-bold uppercase tracking-tight text-primary sm:text-4xl">
+            {about.teamTitle}
+          </h2>
+          <p className="mx-auto mt-4 max-w-3xl text-lg text-muted-foreground">{about.teamSubtitle}</p>
         </div>
-
-        <TeamCarousel />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {teams.map(team => (
+            <Link key={team.id} href={`/team/${team.id}`} className="group rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <Card className="h-full transition-colors group-hover:border-primary/50">
+                <CardHeader>
+                  <CardTitle className="flex items-start justify-between gap-3 font-headline text-xl">
+                    {team.name}<ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  </CardTitle>
+                  <CardDescription>{team.description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

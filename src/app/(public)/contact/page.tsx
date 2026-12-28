@@ -1,10 +1,7 @@
-
-'use client';
-
 import * as React from 'react';
 import { Mail, MapPin, Github, Linkedin, Instagram } from 'lucide-react';
 import Link from 'next/link';
-import { useContent } from '@/hooks/use-content';
+import { loadPublishedContent } from '@/server/site-content';
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" className={className} fill="currentColor" >
@@ -28,12 +25,8 @@ const DiscordIcon = ({ className }: { className?: string }) => (
 );
 
 
-export default function ContactPage() {
-    const { content, isLoading } = useContent();
-
-    if (isLoading) {
-        return <div className="container mx-auto px-4 py-12 md:px-6 md:py-20 text-center">Loading content...</div>;
-    }
+export default async function ContactPage() {
+    const content = await loadPublishedContent();
 
     const { contact: textContent, footer: footerContent } = content;
     
@@ -57,7 +50,7 @@ export default function ContactPage() {
         </p>
       </section>
 
-      <div className="max-w-lg mx-auto bg-card p-8 rounded-lg shadow-lg">
+      <div className="max-w-lg mx-auto bg-card p-5 sm:p-8 rounded-lg shadow-lg">
         <div className="space-y-8">
           <div>
             <h2 className="text-2xl font-headline font-bold mb-6 text-center">Contact Information</h2>
@@ -66,7 +59,7 @@ export default function ContactPage() {
                 <Mail className="h-6 w-6 text-primary flex-shrink-0" />
                 <div className="flex flex-col">
                   <span className="font-semibold text-foreground">Email</span>
-                  <a href={`mailto:${textContent.email}`} className="hover:text-primary transition-colors">{textContent.email}</a>
+                  <a href={`mailto:${textContent.email}`} className="break-all hover:text-primary transition-colors">{textContent.email}</a>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -81,7 +74,7 @@ export default function ContactPage() {
           
           <div>
             <h2 className="text-2xl font-headline font-bold mb-6 text-center pt-6 border-t">Follow Us</h2>
-            <div className="flex items-center justify-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-6">
                 {footerContent.socialLinks.map(link => {
                     const socialIcon = socialIcons[link.platform as keyof typeof socialIcons];
                     const linkLabel = link.platform.charAt(0).toUpperCase() + link.platform.slice(1);

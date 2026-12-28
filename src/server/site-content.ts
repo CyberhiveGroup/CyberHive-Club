@@ -1,4 +1,6 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
 import { Pool } from 'pg';
 import {
   contentSchema,
@@ -10,6 +12,7 @@ import { defaultContent } from '@/lib/default-content';
 import { postgresConnectionConfig } from '@/lib/postgres-config';
 
 let pool: Pool | undefined;
+export const PUBLISHED_CONTENT_TAG = 'cyberhive-published-content';
 
 function getPool() {
   const connectionString = process.env.DATABASE_URL;
@@ -26,6 +29,12 @@ function getPool() {
   }
   return pool;
 }
+
+export const loadPublishedContent = cache(unstable_cache(
+  async () => (await loadSiteContent()).content,
+  ['cyberhive-published-content'],
+  { tags: [PUBLISHED_CONTENT_TAG], revalidate: 60 },
+));
 
 export async function loadSiteContent(): Promise<{
   content: AppContent;
