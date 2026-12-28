@@ -2,8 +2,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { ClerkProvider } from '@clerk/nextjs'
-import { clerkConfigured } from '@/lib/clerk-config';
 
 
 export const metadata: Metadata = {
@@ -19,7 +17,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const document = (
+  return (
         <html lang="en" className="dark">
         <head>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,5 +34,4 @@ export default function RootLayout({
         </body>
         </html>
   );
-  return clerkConfigured ? <ClerkProvider>{document}</ClerkProvider> : document;
 }
